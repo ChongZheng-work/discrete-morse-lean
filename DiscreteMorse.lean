@@ -6,8 +6,13 @@ Authors: Chong Zheng
 module
 
 public import DiscreteMorse.SimplicialComplex
+public import DiscreteMorse.SimplicialBoundary
 public import DiscreteMorse.GradientField
 public import DiscreteMorse.MorseBoundary
+public import DiscreteMorse.Flow
 public import DiscreteMorse.BirthDeath
+public import DiscreteMorse.DeathFormula
+public import DiscreteMorse.Algebra.Cancellation
+public import DiscreteMorse.MorseComplex
 public import DiscreteMorse.Connectivity
 public import DiscreteMorse.Examples

@@ -14,6 +14,39 @@ depend only on Lean's standard axioms (`propext`, `Classical.choice`, `Quot.soun
 
 ## Main results
 
+**Forman's theorem, proved through birth–death transitions.** For every gradient vector field
+`V` on `K`, the Morse complex is a chain complex: `∂^V ∘ ∂^V = 0`
+(`DiscreteMorse.morse_isDifferential`).
+
+```lean
+theorem DiscreteMorse.morse_isDifferential (hV : IsGradientField K V) :
+    Cancellation.IsDifferential (crit K V) (morseCoeff V)
+```
+
+*Proof.* Build `V` from the empty field by adding its pairs one at a time; every step is an
+elementary death. For the empty field the Morse complex is the simplicial chain complex, and
+`∂² = 0` by the sign rule. At each step the **unit pivot** makes the new pair cancellable over
+`ℤ`, and the **death formula** identifies the new Morse complex with the algebraic cancellation
+(Schur complement) of the old one, which is again a chain complex.
+
+**Death formula.** For an elementary transition `V ⋖ W = V ∪ {(α̃, σ̃)}` and every `y ≠ α̃`,
+
+$$n^{W}(x, y) = n^V(x, y) - n^V(x, \tilde\alpha)\,[\tilde\sigma : \tilde\alpha]\, n^V(\tilde\sigma, y)$$
+
+(`IsElementaryBirthDeath.death_formula`). It is proved by showing that
+`P(β, y) + T(y) · P(β, α̃)` solves the flow equation of `W` (every `W`-path meets the new pair at
+most once) and using uniqueness of solutions for acyclic fields.
+
+**Integral birth–death theorem.** For every elementary transition, the corrected maps
+
+$$g(\tilde\sigma) = 0,\quad g(\tilde\alpha) = -k^{-1} r,\qquad h(\delta) = \delta - k^{-1} a_\delta\,\tilde\sigma,\qquad s(\tilde\alpha) = -k^{-1}\tilde\sigma,$$
+
+with `k = n^V(σ̃, α̃) = ±1`, `∂^V σ̃ = k α̃ + r`, `a_δ = n^V(δ, α̃)`, are chain maps over `ℤ` with
+`g ∘ h = id` and `h ∘ g - id = ∂s + s∂` (`IsElementaryBirthDeath.birth_death_equivalence`).
+The algebra is the cancellation lemma `Cancellation.Pivot` (any commutative ring, unit pivot).
+On the edge `[v₀, v₁]` with the pair `(v₀, e)` one gets `g(v₀) = v₁`, so `h ∘ g ≠ id` strictly
+(`Examples.edge_death_v₀`).
+
 **Unit pivot.** Let `V` be a gradient vector field on `K` and `(α, σ)` a codimension-one pair
 with `(α, σ) ∉ V` such that `V' = V ∪ {(α, σ)}` is again a gradient vector field. Then the Morse
 incidence number equals the simplicial incidence number, and it is a unit:
@@ -56,6 +89,9 @@ the direct incidence, so `n^V({0,1},{0}) = 0`. The unit pivot theorem then *prov
 | critical simplex | `IsCritical K V s` |
 | weighted count of `V`-paths `β ⇝ α` | `pathWeight V n β α` |
 | Morse incidence `n^V(σ, α)` | `morseCoeff V σ α` |
+| critical simplices (basis of `C^V_*`) | `crit K V` |
+| `∂ ∘ ∂ = 0` on a based free complex | `Cancellation.IsDifferential B d` |
+| cancellable pair with unit pivot; `d⁻`, `g`, `h`, `s` | `Cancellation.Pivot`, `.reducedDiff`, `.death`, `.birth`, `.homotopy` |
 | elementary birth–death transition `V ⋖ V ∪ {(α,σ)}` | `IsElementaryBirthDeath K V W α σ` |
 | birth–death transition: `Crit(V₂) = Crit(V₁) ⊔ {σ, α}` | `IsBirthDeath K V₁ V₂ σ α` |
 
@@ -79,9 +115,10 @@ Elementary vs. general transitions:
   `Relation.TransGen (Step V) β β`, which keeps Forman's definition of acyclicity and lets us use
   mathlib's API for transitive closures.
 * **Morse incidence numbers by the flow recursion.** `pathWeight V n β α` counts weighted
-  `V`-paths with at most `n` steps (recursion on `n`). For acyclic `V` a path uses each pair at
-  most once, so `morseCoeff` uses `n = #V`. The theorems here hold for **every** `n`, so they do
-  not depend on this choice. (Proving that the count is stable for `n ≥ #V` is on the roadmap.)
+  `V`-paths with at most `n` steps (recursion on `n`); `morseCoeff` uses `n = #V`. For acyclic `V`
+  the number of pairs reachable from `β` is a potential that drops along every step, which proves
+  that the weights are constant for `n ≥ #V` (`pathWeight_stable`) and are the unique solution of
+  the flow equation (`pathWeight_card_eq_of_fixpoint`).
 * **Decidable certificates for examples.** `AbstractSimplicialComplex.ofDecidable` and
   `isAcyclic_of_potential` (a function that decreases along every step certifies acyclicity)
   reduce concrete checks to finite statements proved by `decide`.
@@ -90,12 +127,17 @@ Elementary vs. general transitions:
 
 ```
 DiscreteMorse/
-  SimplicialComplex.lean  -- complexes, facets, orientation signs, incidence numbers
-  GradientField.lean      -- vector fields, V-paths, acyclicity, critical simplices
-  MorseBoundary.lean      -- path weights, Morse incidence numbers, path extraction
-  BirthDeath.lean         -- elementary / general birth–death transitions, unit pivot
-  Connectivity.lean       -- connectivity through the empty field
-  Examples.lean           -- the edge and the triangle boundary, checked by `decide`
+  SimplicialComplex.lean    -- complexes, facets, orientation signs, incidence numbers
+  SimplicialBoundary.lean   -- the sign rule and ∂² = 0 for simplicial chains
+  GradientField.lean        -- vector fields, V-paths, acyclicity, critical simplices
+  MorseBoundary.lean        -- path weights, Morse incidence numbers, path extraction
+  Flow.lean                 -- flow equation, potentials, stabilisation, uniqueness, grading
+  BirthDeath.lean           -- elementary / general birth–death transitions, unit pivot
+  DeathFormula.lean         -- Morse boundary after an elementary death (Schur complement)
+  Algebra/Cancellation.lean -- algebraic cancellation with a unit pivot: d⁻, g, h, s
+  MorseComplex.lean         -- Forman's ∂^V ∘ ∂^V = 0; integral birth–death theorem
+  Connectivity.lean         -- connectivity through the empty field
+  Examples.lean             -- the edge and the triangle boundary, checked by `decide`
 ```
 
 ## Building
@@ -110,13 +152,12 @@ lake build
 
 ## Roadmap
 
-1. Stabilisation of `pathWeight` for acyclic `V` and equivalence with the explicit sum over
-   gradient paths.
-2. The Morse chain complex: `∂^V ∘ ∂^V = 0` and the corrected birth/death maps
-   `g(α̃) = -r/k`, `h(δ) = δ - (a_δ/k) σ̃` with chain homotopy `s(α̃) = -σ̃/k`
-   (`gh = id`, `hg - id = ∂s + s∂`), first as an algebraic cancellation lemma for based chain
-   complexes, then for elementary transitions over `ℤ`.
-3. Strict monodromy of loops of elementary transitions in `𝓜(K)`.
+1. Compose the chain homotopy equivalences along `∅ ⋖ ⋯ ⋖ V` to obtain `C^V_* ≃ C_*(K)` over
+   `ℤ` (Forman's Morse homology theorem) as a corollary of the birth–death theorem.
+2. Strict monodromy of loops of elementary transitions in `𝓜(K)`, and the coherence identities
+   `g ∘ π_V = π_{V ∪ p}`, `ι_{V ∪ p} ∘ h = ι_V`.
+3. General birth–death transitions with pivot `|k| > 1` over `ℚ` (the cancellation lemma already
+   allows any unit pivot).
 
 ## References
 
