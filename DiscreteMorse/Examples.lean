@@ -6,6 +6,7 @@ Authors: Chong Zheng
 module
 
 public import DiscreteMorse.BirthDeath
+public import DiscreteMorse.MorseComplex
 
 /-!
 # Examples
@@ -16,6 +17,10 @@ All facts about concrete complexes below are checked by `decide` (kernel evaluat
 1. **The edge `[0, 1]`.** Adding the pair `({0}, {0,1})` to the empty field is an elementary death
    with pivot `-1`; adding `({1}, {0,1})` has pivot `+1`. So the pivot is a unit but its sign
    depends on the pair: the invariant statement is `|k| = 1`.
+
+   For the elementary death `∅ ⋖ {({0}, [0,1])}` (so `σ̃ = [0,1]`, `α̃ = {0}`, `k = -1`,
+   `r = {1}`), the corrected death map sends `α̃ = {0}` to `-k⁻¹ r = {1}`: `g(v₀) = v₁`. Hence
+   `h ∘ g ≠ id` strictly, although `h ∘ g ≃ id` (the minimal strict-monodromy example).
 
 2. **The boundary of a triangle (the 3-cycle).** For `V = {({1},{1,2}), ({2},{0,2})}` the Morse
    incidence `n^V({0,1}, {0})` is `0`, because the gradient path
@@ -67,6 +72,11 @@ theorem edge_pivot₀ : morseCoeff (∅ : Finset (SimplexPair ℕ)) {0, 1} {0} =
 /-- The pivot of `({1}, [0,1])` is `+1`. -/
 theorem edge_pivot₁ : morseCoeff (∅ : Finset (SimplexPair ℕ)) {0, 1} {1} = 1 := by
   rw [edge_transition₁.morseCoeff_eq_incidence]
+  decide
+
+/-- The corrected death map of `∅ ⋖ {({0}, [0,1])}` sends `v₀` to `v₁`: `g(v₀) = v₁`. -/
+theorem edge_death_v₀ : edge_transition₀.pivot.death {0} {1} = 1 := by
+  rw [edge_transition₀.death_α_apply]
   decide
 
 /-! ### The boundary of a triangle -/
