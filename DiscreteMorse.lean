@@ -13,6 +13,8 @@ public import DiscreteMorse.Flow
 public import DiscreteMorse.BirthDeath
 public import DiscreteMorse.DeathFormula
 public import DiscreteMorse.Algebra.Cancellation
+public import DiscreteMorse.Algebra.ChainHomotopy
 public import DiscreteMorse.MorseComplex
+public import DiscreteMorse.MorseHomology
 public import DiscreteMorse.Connectivity
 public import DiscreteMorse.Examples

@@ -14,7 +14,23 @@ depend only on Lean's standard axioms (`propext`, `Classical.choice`, `Quot.soun
 
 ## Main results
 
-**Forman's theorem, proved through birth–death transitions.** For every gradient vector field
+**Forman's theorem at the chain level, over ℤ.** For every gradient vector field `V` on `K`,
+the simplicial chain complex `C_*(K)` and the Morse complex `C^V_*` are chain homotopy
+equivalent over `ℤ` (`DiscreteMorse.morse_homotopyEquiv`); hence so are the Morse complexes of
+any two gradient vector fields (`morse_homotopyEquiv_of_gradient`).
+
+```lean
+theorem DiscreteMorse.morse_homotopyEquiv (hV : IsGradientField K V) :
+    (simplicialChains K).HomotopyEquiv (morseComplex K V)
+```
+
+*Proof.* Build `V` from the empty field by elementary deaths `∅ ⋖ ⋯ ⋖ V`. Each one is a chain
+homotopy equivalence over `ℤ`, realised by the corrected death and birth maps (integral
+birth–death theorem below), and chain homotopy equivalences compose
+(`BasedComplex.HomotopyEquiv.trans`). This gives isomorphic homology over `ℤ`; the homology groups
+themselves are not formalized.
+
+**`∂^V ∘ ∂^V = 0`, proved through birth–death transitions.** For every gradient vector field
 `V` on `K`, the Morse complex is a chain complex: `∂^V ∘ ∂^V = 0`
 (`DiscreteMorse.morse_isDifferential`).
 
@@ -92,6 +108,8 @@ the direct incidence, so `n^V({0,1},{0}) = 0`. The unit pivot theorem then *prov
 | critical simplices (basis of `C^V_*`) | `crit K V` |
 | `∂ ∘ ∂ = 0` on a based free complex | `Cancellation.IsDifferential B d` |
 | cancellable pair with unit pivot; `d⁻`, `g`, `h`, `s` | `Cancellation.Pivot`, `.reducedDiff`, `.death`, `.birth`, `.homotopy` |
+| based complex; chain map; homotopy; homotopy equivalence | `BasedComplex`, `.IsChainMap`, `.Homotopic`, `.HomotopyEquiv` |
+| `C_*(K)` and `C^V_*` over `ℤ` | `simplicialChains K`, `morseComplex K V` |
 | elementary birth–death transition `V ⋖ V ∪ {(α,σ)}` | `IsElementaryBirthDeath K V W α σ` |
 | birth–death transition: `Crit(V₂) = Crit(V₁) ⊔ {σ, α}` | `IsBirthDeath K V₁ V₂ σ α` |
 
@@ -135,7 +153,9 @@ DiscreteMorse/
   BirthDeath.lean           -- elementary / general birth–death transitions, unit pivot
   DeathFormula.lean         -- Morse boundary after an elementary death (Schur complement)
   Algebra/Cancellation.lean -- algebraic cancellation with a unit pivot: d⁻, g, h, s
+  Algebra/ChainHomotopy.lean -- based complexes, chain homotopy equivalence (refl/symm/trans)
   MorseComplex.lean         -- Forman's ∂^V ∘ ∂^V = 0; integral birth–death theorem
+  MorseHomology.lean        -- Forman's theorem: C_*(K) ≃ C^V_* over ℤ
   Connectivity.lean         -- connectivity through the empty field
   Examples.lean             -- the edge and the triangle boundary, checked by `decide`
 ```
@@ -152,12 +172,12 @@ lake build
 
 ## Roadmap
 
-1. Compose the chain homotopy equivalences along `∅ ⋖ ⋯ ⋖ V` to obtain `C^V_* ≃ C_*(K)` over
-   `ℤ` (Forman's Morse homology theorem) as a corollary of the birth–death theorem.
-2. Strict monodromy of loops of elementary transitions in `𝓜(K)`, and the coherence identities
-   `g ∘ π_V = π_{V ∪ p}`, `ι_{V ∪ p} ∘ h = ι_V`.
-3. General birth–death transitions with pivot `|k| > 1` over `ℚ` (the cancellation lemma already
+1. The coherent reductions `π_V : C_*(K) → C^V_*`, `ι_V : C^V_* → C_*(K)` and the identities
+   `g ∘ π_V = π_{V ∪ p}`, `ι_{V ∪ p} ∘ h = ι_V`; then every loop of elementary transitions in
+   `𝓜(K)` has monodromy chain homotopic to the identity, while strict monodromy can be nontrivial.
+2. General birth–death transitions with pivot `|k| > 1` over `ℚ` (the cancellation lemma already
    allows any unit pivot).
+3. Connect `BasedComplex` to mathlib's `HomologicalComplex` and state the homology isomorphism.
 
 ## References
 
