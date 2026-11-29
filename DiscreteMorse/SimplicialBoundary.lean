@@ -120,7 +120,8 @@ theorem AbstractSimplicialComplex.sum_incidence_mul_incidence (K : AbstractSimpl
     refine Finset.sum_congr rfl fun v _ => ?_
     rw [Finset.sum_ite_eq]
   rw [h]
-  refine Eq.trans (Finset.sum_congr rfl fun v hv => ?_) (sum_orientationSign_mul_incidence_erase x z)
+  refine Eq.trans (Finset.sum_congr rfl fun v hv => ?_)
+    (sum_orientationSign_mul_incidence_erase x z)
   by_cases hmem : x.erase v ∈ K.faces
   · rw [ite_eq_left hmem]
   · rw [ite_eq_right hmem]

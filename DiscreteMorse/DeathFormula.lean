@@ -25,7 +25,8 @@ Summing over the facets of `x` gives the **death formula** (Schur complement): f
 ```
 n^W(x, y) = n^V(x, y) - n^V(x, α̃) · [σ̃ : α̃] · n^V(σ̃, y).
 ```
-Since `[σ̃ : α̃] = n^V(σ̃, α̃) = k = ±1` (unit pivot) and `k⁻¹ = k`, this says that the Morse complex
+Since `[σ̃ : α̃] = n^V(σ̃, α̃) = k = ±1` (unit pivot) and `k⁻¹ = k`, this says that the Morse
+complex
 of `W` is obtained from that of `V` by algebraic cancellation of `σ̃, α̃`.
 
 ## Main results

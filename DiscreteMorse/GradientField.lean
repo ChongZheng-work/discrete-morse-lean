@@ -35,7 +35,8 @@ fixed dimension, so that nontrivial closed `V`-paths are exactly `Relation.Trans
 * `DiscreteMorse.IsGradientField.mono` : a subset of a gradient vector field is a gradient vector
   field. (So gradient vector fields form a simplicial complex, the Chari–Joswig complex `𝓜(K)`.)
 * `DiscreteMorse.isAcyclic_of_potential` : a function on simplices that strictly decreases along
-  every `V`-step certifies acyclicity (this is how a discrete Morse function certifies its gradient).
+  every `V`-step certifies acyclicity (this is how a discrete Morse function certifies its
+  gradient).
 -/
 
 @[expose] public section

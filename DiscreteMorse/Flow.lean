@@ -42,7 +42,8 @@ def flowSum (V : Finset (SimplexPair ι)) (F : Finset ι → ℤ) (β : Finset �
 variable {V : Finset (SimplexPair ι)}
 
 theorem pathWeight_succ_flowSum (n : ℕ) (β α : Finset ι) :
-    pathWeight V (n + 1) β α = (if β = α then 1 else 0) + flowSum V (fun b => pathWeight V n b α) β :=
+    pathWeight V (n + 1) β α =
+      (if β = α then 1 else 0) + flowSum V (fun b => pathWeight V n b α) β :=
   rfl
 
 /-- `flowSum V F β` only depends on the values of `F` at the one-step successors of `β`. -/

@@ -96,11 +96,13 @@ theorem V₃_isGradientField : IsGradientField triangleBoundary V₃ :=
 example : IsCritical triangleBoundary V₃ {0} ∧ IsCritical triangleBoundary V₃ {0, 1} := by
   decide
 
-/-- The gradient path through `{1,2}` and `{0,2}` cancels the direct incidence: `n^V({0,1},{0}) = 0`.
+/-- The gradient path through `{1,2}` and `{0,2}` cancels the direct incidence:
+`n^V({0,1},{0}) = 0`.
 -/
 theorem V₃_morseCoeff : morseCoeff V₃ {0, 1} {0} = 0 := by decide
 
-/-- `V₃ ∪ {({0},{0,1})}` is still a discrete vector field (a matching of codimension-one pairs)... -/
+/-- `V₃ ∪ {({0},{0,1})}` is still a discrete vector field (a matching of codimension-one
+pairs)... -/
 theorem V₃_insert_isVectorField :
     IsVectorField triangleBoundary (insert ({0}, {0, 1}) V₃) := by
   decide

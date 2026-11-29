@@ -33,8 +33,8 @@ the Morse incidence numbers `n^V(x, y)` as differential.
   ```
   g(σ̃) = 0,  g(α̃) = -k⁻¹ r,  g = id otherwise;   h(δ) = δ - k⁻¹ a_δ σ̃;   s(α̃) = -k⁻¹ σ̃,
   ```
-  with `k = n^V(σ̃, α̃) = [σ̃ : α̃] = ±1`, `r = ∂^V σ̃ - k α̃`, `a_δ = n^V(δ, α̃)`, are integral chain
-  maps with `g ∘ h = id` and `h ∘ g - id = ∂s + s∂`.
+  with `k = n^V(σ̃, α̃) = [σ̃ : α̃] = ±1`, `r = ∂^V σ̃ - k α̃`, `a_δ = n^V(δ, α̃)`, are integral
+  chain maps with `g ∘ h = id` and `h ∘ g - id = ∂s + s∂`.
 -/
 
 @[expose] public section
