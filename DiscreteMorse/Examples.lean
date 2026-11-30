@@ -7,6 +7,7 @@ module
 
 public import DiscreteMorse.BirthDeath
 public import DiscreteMorse.MorseComplex
+public import DiscreteMorse.Monodromy
 
 /-!
 # Examples
@@ -20,7 +21,8 @@ All facts about concrete complexes below are checked by `decide` (kernel evaluat
 
    For the elementary death `∅ ⋖ {({0}, [0,1])}` (so `σ̃ = [0,1]`, `α̃ = {0}`, `k = -1`,
    `r = {1}`), the corrected death map sends `α̃ = {0}` to `-k⁻¹ r = {1}`: `g(v₀) = v₁`. Hence
-   `h ∘ g ≠ id` strictly, although `h ∘ g ≃ id` (the minimal strict-monodromy example).
+   `h ∘ g ≠ id` strictly, although `h ∘ g ≃ id` (the minimal strict-monodromy example):
+   the backtracking loop `edgeLoop` has path map `≠ id` but `≃ id`.
 
 2. **The boundary of a triangle (the 3-cycle).** For `V = {({1},{1,2}), ({2},{0,2})}` the Morse
    incidence `n^V({0,1}, {0})` is `0`, because the gradient path
@@ -34,7 +36,7 @@ All facts about concrete complexes below are checked by `decide` (kernel evaluat
 
 namespace DiscreteMorse.Examples
 
-open DiscreteMorse
+open DiscreteMorse Cancellation Cancellation.BasedComplex
 
 /-! ### The edge -/
 
@@ -78,6 +80,34 @@ theorem edge_pivot₁ : morseCoeff (∅ : Finset (SimplexPair ℕ)) {0, 1} {1} =
 theorem edge_death_v₀ : edge_transition₀.pivot.death {0} {1} = 1 := by
   rw [edge_transition₀.death_α_apply]
   decide
+
+/-! ### Strict monodromy on the edge -/
+
+/-- The backtracking loop `∅ → {({0}, [0,1])} → ∅`: an elementary death followed by the reverse
+elementary birth. -/
+def edgeLoop : Walk edge ∅ ∅ := .birth (.death (.nil ∅) edge_transition₀) edge_transition₀
+
+theorem crit_edge_upper : crit edge {({0}, {0, 1})} = {{1}} := by decide
+
+/-- The path map of the loop sends `v₀` to `v₁`: its `(v₀, v₁)` entry is `1`. -/
+theorem edgeLoop_map : edgeLoop.map {0} {1} = 1 := by
+  rw [edgeLoop, Walk.map_birth, Walk.map_death, Walk.map_nil, crit_edge_upper,
+    BasedComplex.comp, Finset.sum_singleton,
+    comp_idMat_left (by decide : ({0} : Finset ℕ) ∈ crit edge ∅), edge_death_v₀,
+    edge_transition₀.birth_apply]
+  decide
+
+/-- **Strict monodromy is nontrivial**: the loop's path map is not the identity... -/
+theorem edgeLoop_map_ne_idMat : edgeLoop.map ≠ idMat := by
+  intro h
+  have h01 := congrFun (congrFun h {0}) {1}
+  rw [edgeLoop_map] at h01
+  exact absurd h01 (by decide)
+
+/-- **... but it is chain homotopic to the identity over `ℤ`.** -/
+theorem edgeLoop_homotopic :
+    Homotopic (morseComplex edge ∅) (morseComplex edge ∅) edgeLoop.map idMat :=
+  edgeLoop.monodromy_homotopic isGradientField_empty
 
 /-! ### The boundary of a triangle -/
 
