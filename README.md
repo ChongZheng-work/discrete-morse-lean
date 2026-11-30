@@ -30,6 +30,26 @@ birth–death theorem below), and chain homotopy equivalences compose
 (`BasedComplex.HomotopyEquiv.trans`). This gives isomorphic homology over `ℤ`; the homology groups
 themselves are not formalized.
 
+**Monodromy of birth–death transitions.** A walk `U ⇝ V` in the transition graph of the
+Chari–Joswig complex `𝓜(K)` composes the corrected death maps `g` and birth maps `h` into a path
+map `C^U_* → C^V_*`. Path maps only depend on the endpoints up to chain homotopy over `ℤ`
+(`Walk.map_homotopic`); in particular **every loop has monodromy chain homotopic to the
+identity** (`Walk.monodromy_homotopic`). Strictly, monodromy can be nontrivial: the backtracking
+loop `∅ → {(v₀, e)} → ∅` on an edge sends `v₀ ↦ v₁` (`Examples.edgeLoop_map_ne_idMat`,
+`Examples.edgeLoop_homotopic`).
+
+```lean
+theorem DiscreteMorse.Walk.monodromy_homotopic (w : Walk K V V) (hV : IsGradientField K V) :
+    (morseComplex K V).Homotopic (morseComplex K V) w.map idMat
+```
+
+*Proof.* The canonical projection `π_V : C_*(K) → C^V_*`, `π_V(c) = ∑_α P_V(c, α) α` (stable
+gradient-path weights), satisfies the strict **coherence** `g ∘ π_V = π_{V ∪ p}` for every
+elementary death (`IsElementaryBirthDeath.proj_coherence`); this is the path decomposition behind
+the death formula. Hence `π_V` is a chain homotopy equivalence (`proj_isHomotopyEquivMap`), and
+for every walk `(path map) ∘ π_U ≃ π_V` (`Walk.coherent`): deaths use coherence, births use
+`h ∘ g ≃ id`. Composing with a homotopy inverse of `π_U` gives the result.
+
 **`∂^V ∘ ∂^V = 0`, proved through birth–death transitions.** For every gradient vector field
 `V` on `K`, the Morse complex is a chain complex: `∂^V ∘ ∂^V = 0`
 (`DiscreteMorse.morse_isDifferential`).
@@ -110,6 +130,8 @@ the direct incidence, so `n^V({0,1},{0}) = 0`. The unit pivot theorem then *prov
 | cancellable pair with unit pivot; `d⁻`, `g`, `h`, `s` | `Cancellation.Pivot`, `.reducedDiff`, `.death`, `.birth`, `.homotopy` |
 | based complex; chain map; homotopy; homotopy equivalence | `BasedComplex`, `.IsChainMap`, `.Homotopic`, `.HomotopyEquiv` |
 | `C_*(K)` and `C^V_*` over `ℤ` | `simplicialChains K`, `morseComplex K V` |
+| canonical projection `π_V : C_*(K) → C^V_*` | `proj V` |
+| walk of elementary transitions in `𝓜(K)`; its path map | `Walk K U V`, `Walk.map` |
 | elementary birth–death transition `V ⋖ V ∪ {(α,σ)}` | `IsElementaryBirthDeath K V W α σ` |
 | birth–death transition: `Crit(V₂) = Crit(V₁) ⊔ {σ, α}` | `IsBirthDeath K V₁ V₂ σ α` |
 
@@ -155,7 +177,8 @@ DiscreteMorse/
   Algebra/Cancellation.lean -- algebraic cancellation with a unit pivot: d⁻, g, h, s
   Algebra/ChainHomotopy.lean -- based complexes, chain homotopy equivalence (refl/symm/trans)
   MorseComplex.lean         -- Forman's ∂^V ∘ ∂^V = 0; integral birth–death theorem
-  MorseHomology.lean        -- Forman's theorem: C_*(K) ≃ C^V_* over ℤ
+  MorseHomology.lean        -- Forman's theorem: C_*(K) ≃ C^V_* over ℤ; π_V and coherence
+  Monodromy.lean            -- walks in 𝓜(K), path maps, homotopy triviality of monodromy
   Connectivity.lean         -- connectivity through the empty field
   Examples.lean             -- the edge and the triangle boundary, checked by `decide`
 ```
@@ -172,12 +195,10 @@ lake build
 
 ## Roadmap
 
-1. The coherent reductions `π_V : C_*(K) → C^V_*`, `ι_V : C^V_* → C_*(K)` and the identities
-   `g ∘ π_V = π_{V ∪ p}`, `ι_{V ∪ p} ∘ h = ι_V`; then every loop of elementary transitions in
-   `𝓜(K)` has monodromy chain homotopic to the identity, while strict monodromy can be nontrivial.
-2. General birth–death transitions with pivot `|k| > 1` over `ℚ` (the cancellation lemma already
+1. General birth–death transitions with pivot `|k| > 1` over `ℚ` (the cancellation lemma already
    allows any unit pivot).
-3. Connect `BasedComplex` to mathlib's `HomologicalComplex` and state the homology isomorphism.
+2. Connect `BasedComplex` to mathlib's `HomologicalComplex` and state the homology isomorphism.
+3. The monodromy monoid: noncommuting and non-idempotent strict monodromies.
 
 ## References
 
