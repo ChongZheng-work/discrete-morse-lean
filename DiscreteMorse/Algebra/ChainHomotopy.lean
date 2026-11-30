@@ -24,6 +24,7 @@ A *based complex* is a finite basis `B` together with a differential matrix `d`
 
 * chain maps compose; homotopy is an equivalence relation compatible with composition by chain
   maps on either side;
+* `BasedComplex.IsHomotopyEquivMap.comp` : homotopy equivalences compose;
 * `BasedComplex.HomotopyEquiv.refl`, `.symm`, `.trans` : chain homotopy equivalence is an
   equivalence relation.
 
@@ -197,26 +198,54 @@ theorem Homotopic.comp_right {B F F' : C → C → R} (hB : IsChainMap Y Z B)
         simp only [BasedComplex.comp, Finset.mul_sum, Finset.sum_mul, mul_assoc]
         exact Finset.sum_comm
 
-/-! ### Homotopy equivalence is an equivalence relation -/
+/-- Being a chain map only depends on the matrix entries on the bases. -/
+theorem IsChainMap.congr {F F' : C → C → R} (e : ∀ x ∈ X.basis, ∀ z ∈ Y.basis, F' x z = F x z)
+    (h : IsChainMap X Y F) : IsChainMap X Y F' := by
+  intro x hx z hz
+  have h1 : ∑ y ∈ X.basis, X.d x y * F' y z = ∑ y ∈ X.basis, X.d x y * F y z :=
+    Finset.sum_congr rfl fun y hy => by rw [e y hy z hz]
+  have h2 : ∑ y ∈ Y.basis, F' x y * Y.d y z = ∑ y ∈ Y.basis, F x y * Y.d y z :=
+    Finset.sum_congr rfl fun y hy => by rw [e x hx y hy]
+  rw [h1, h2]
+  exact h x hx z hz
+
+/-! ### Homotopy equivalences -/
 
 variable [DecidableEq C]
 
-theorem HomotopyEquiv.refl (X : BasedComplex R C) : HomotopyEquiv X X := by
+/-- `F : X → Y` is a chain homotopy equivalence: a chain map with a homotopy inverse. -/
+def IsHomotopyEquivMap (X Y : BasedComplex R C) (F : C → C → R) : Prop :=
+  IsChainMap X Y F ∧ ∃ G : C → C → R, IsChainMap Y X G ∧
+    Homotopic X X (comp Y.basis F G) idMat ∧ Homotopic Y Y (comp X.basis G F) idMat
+
+theorem IsHomotopyEquivMap.homotopyEquiv {F : C → C → R} (h : IsHomotopyEquivMap X Y F) :
+    HomotopyEquiv X Y := by
+  obtain ⟨hF, G, hG, hFG, hGF⟩ := h
+  exact ⟨F, G, hF, hG, hFG, hGF⟩
+
+theorem isHomotopyEquivMap_idMat (X : BasedComplex R C) : IsHomotopyEquivMap X X idMat := by
   have h : Homotopic X X (comp X.basis idMat idMat) idMat :=
     Homotopic.congr (fun x hx z _ => comp_idMat_left hx idMat z) (fun _ _ _ _ => rfl)
       (Homotopic.refl _)
-  exact ⟨idMat, idMat, isChainMap_idMat X, isChainMap_idMat X, h, h⟩
+  exact ⟨isChainMap_idMat X, idMat, isChainMap_idMat X, h, h⟩
 
-theorem HomotopyEquiv.symm (h : HomotopyEquiv X Y) : HomotopyEquiv Y X := by
-  obtain ⟨F, G, hF, hG, hFG, hGF⟩ := h
-  exact ⟨G, F, hG, hF, hGF, hFG⟩
+/-- Being a homotopy equivalence only depends on the matrix entries on the bases. -/
+theorem IsHomotopyEquivMap.congr {F F' : C → C → R}
+    (e : ∀ x ∈ X.basis, ∀ z ∈ Y.basis, F' x z = F x z) (h : IsHomotopyEquivMap X Y F) :
+    IsHomotopyEquivMap X Y F' := by
+  obtain ⟨hF, G, hG, hFG, hGF⟩ := h
+  refine ⟨hF.congr e, G, hG, hFG.congr (fun x hx z _ => ?_) (fun _ _ _ _ => rfl),
+    hGF.congr (fun x _ z hz => ?_) (fun _ _ _ _ => rfl)⟩
+  · exact Finset.sum_congr rfl fun y hy => by rw [e x hx y hy]
+  · exact Finset.sum_congr rfl fun y hy => by rw [e y hy z hz]
 
 /-- Homotopy equivalences compose: `(F₁ ≫ F₂) ≫ (G₂ ≫ G₁) = F₁ ≫ (F₂ ≫ G₂) ≫ G₁ ≃ F₁ ≫ G₁ ≃ id`. -/
-theorem HomotopyEquiv.trans (h₁ : HomotopyEquiv X Y) (h₂ : HomotopyEquiv Y Z) :
-    HomotopyEquiv X Z := by
-  obtain ⟨F₁, G₁, hF₁, hG₁, hFG₁, hGF₁⟩ := h₁
-  obtain ⟨F₂, G₂, hF₂, hG₂, hFG₂, hGF₂⟩ := h₂
-  refine ⟨comp Y.basis F₁ F₂, comp Y.basis G₂ G₁, hF₁.comp hF₂, hG₂.comp hG₁, ?_, ?_⟩
+theorem IsHomotopyEquivMap.comp {F₁ F₂ : C → C → R} (h₁ : IsHomotopyEquivMap X Y F₁)
+    (h₂ : IsHomotopyEquivMap Y Z F₂) :
+    IsHomotopyEquivMap X Z (BasedComplex.comp Y.basis F₁ F₂) := by
+  obtain ⟨hF₁, G₁, hG₁, hFG₁, hGF₁⟩ := h₁
+  obtain ⟨hF₂, G₂, hG₂, hFG₂, hGF₂⟩ := h₂
+  refine ⟨hF₁.comp hF₂, BasedComplex.comp Y.basis G₂ G₁, hG₂.comp hG₁, ?_, ?_⟩
   · have step := (hFG₂.comp_right hG₁).comp_left hF₁
     refine (Homotopic.congr (fun x _ z _ => ?_) (fun x _ z _ => ?_) step).trans hFG₁
     · rw [comp_assoc, comp_assoc_fun Z.basis Y.basis F₂ G₂ G₁]
@@ -225,6 +254,22 @@ theorem HomotopyEquiv.trans (h₁ : HomotopyEquiv X Y) (h₂ : HomotopyEquiv Y Z
     refine (Homotopic.congr (fun x _ z _ => ?_) (fun x _ z _ => ?_) step).trans hGF₂
     · rw [comp_assoc, comp_assoc_fun X.basis Y.basis G₁ F₁ F₂]
     · exact Finset.sum_congr rfl fun y hy => by rw [comp_idMat_left hy]
+
+/-! ### Homotopy equivalence is an equivalence relation -/
+
+theorem HomotopyEquiv.refl (X : BasedComplex R C) : HomotopyEquiv X X :=
+  (isHomotopyEquivMap_idMat X).homotopyEquiv
+
+theorem HomotopyEquiv.symm (h : HomotopyEquiv X Y) : HomotopyEquiv Y X := by
+  obtain ⟨F, G, hF, hG, hFG, hGF⟩ := h
+  exact ⟨G, F, hG, hF, hGF, hFG⟩
+
+theorem HomotopyEquiv.trans (h₁ : HomotopyEquiv X Y) (h₂ : HomotopyEquiv Y Z) :
+    HomotopyEquiv X Z := by
+  obtain ⟨F₁, G₁, hF₁, hG₁, hFG₁, hGF₁⟩ := h₁
+  obtain ⟨F₂, G₂, hF₂, hG₂, hFG₂, hGF₂⟩ := h₂
+  exact (IsHomotopyEquivMap.comp ⟨hF₁, G₁, hG₁, hFG₁, hGF₁⟩
+    ⟨hF₂, G₂, hG₂, hFG₂, hGF₂⟩).homotopyEquiv
 
 end BasedComplex
 
