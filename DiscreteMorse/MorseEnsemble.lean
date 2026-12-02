@@ -20,8 +20,8 @@ Let `K' = K ∪ {σ}` be obtained by attaching a simplex `σ ∉ K` all of whose
 `K`. A gradient field on `K'` either leaves `σ` critical, or pairs `σ` with a facet `τ`; in the
 second case it is `V ∪ {(τ, σ)}` for a gradient field `V` on `K` in which `τ` is critical, i.e. it
 arises from `V` by an **elementary death**. Classifying the fields of `K'` accordingly gives the
-attachment recurrence of [Zheng, *Morse ensemble recurrences and incidence graphs without odd
-thetas*, Prop. 2.1]:
+attachment recurrence of [Zheng, *On the Morse ensemble recurrences of a simplicial
+complex*, Prop. 2.1]:
 ```
 ME_{K'} = z_d ME_K + ∑_{τ ⋖ σ} (ME_{Q_{σ,τ}} - F(K, σ, τ)).
 ```
