@@ -8,6 +8,8 @@ module
 public import DiscreteMorse.BirthDeath
 public import DiscreteMorse.MorseComplex
 public import DiscreteMorse.Monodromy
+public import DiscreteMorse.MorseEnsemble
+public import DiscreteMorse.Homology
 
 /-!
 # Examples
@@ -30,6 +32,13 @@ All facts about concrete complexes below are checked by `decide` (kernel evaluat
    theorem, `V ∪ {({0}, {0,1})}` is *not* acyclic: the hypothesis that `V'` is a gradient field
    cannot be dropped, and the theorem detects the closed path
    `{0} ↦ {0,1} ↘ {1} ↦ {1,2} ↘ {2} ↦ {0,2} ↘ {0}`.
+
+3. **Homology of the edge.** The field `{({0}, [0,1])}` has a single critical simplex, the vertex
+   `{1}`, so `H_n([0,1]; ℤ) = 0` for all `n ≠ 0` (`edge_homology_eq_zero`).
+
+4. **The Morse ensemble of the edge.** Attaching `[0,1]` to two points, the recurrence gives
+   `ME = z₀² z₁ + 2 z₀`: the empty field, and the two pairings of the edge with a vertex
+   (`morseEnsemble_edgeAttach`).
 -/
 
 @[expose] public section
@@ -144,5 +153,75 @@ theorem V₃_insert_not_acyclic : ¬ IsAcyclic (insert ({0}, {0, 1}) V₃) := by
   have h : IsElementaryBirthDeath triangleBoundary V₃ (insert ({0}, {0, 1}) V₃) {0} {0, 1} :=
     ⟨V₃_isGradientField, ⟨V₃_insert_isVectorField, hacyc⟩, by decide, rfl⟩
   exact h.pivot_ne_zero V₃_morseCoeff
+
+/-! ### Homology of the edge -/
+
+/-- `H_n([0,1]; ℤ) = 0` for `n ≠ 0`, because `{({0}, [0,1])}` has only the critical vertex `{1}`. -/
+theorem edge_homology_eq_zero {n : ℤ} (hn : n ≠ 0) :
+    CategoryTheory.Limits.IsZero ((simplicialChainComplex edge).homology n) :=
+  isZero_homology_of_no_critical edge_transition₀.gradient_upper fun s hs => by
+    rw [crit_edge_upper, Finset.mem_singleton] at hs
+    rw [hs, show sdim ({1} : Finset ℕ) = 0 by decide]
+    exact Ne.symm hn
+
+/-! ### The Morse ensemble of the edge -/
+
+open MvPolynomial
+
+/-- Two points. -/
+def twoPoints : AbstractSimplicialComplex ℕ :=
+  .ofDecidable {{0}, {1}} (by decide) (by decide)
+
+theorem twoPoints_faces : ∀ t ⊂ ({0, 1} : Finset ℕ), t.Nonempty → t ∈ twoPoints.faces := by
+  have key : ∀ t ∈ ({0, 1} : Finset ℕ).ssubsets, t.Nonempty → t ∈ twoPoints.faces := by decide
+  exact fun t ht => key t (Finset.mem_ssubsets.mpr ht)
+
+/-- The edge, obtained by attaching `[0,1]` to two points. -/
+def edgeAttach : AbstractSimplicialComplex ℕ :=
+  twoPoints.attach {0, 1} (Finset.insert_nonempty _ _) twoPoints_faces
+
+theorem gradientFields_twoPoints : gradientFields twoPoints = {∅} := by
+  ext V
+  rw [mem_gradientFields, Finset.mem_singleton]
+  refine ⟨fun hV => Finset.subset_empty.mp ?_, fun h => h ▸ isGradientField_empty⟩
+  have h : candidatePairs twoPoints = ∅ := by decide
+  exact h ▸ subset_candidatePairs hV.1
+
+theorem crit_twoPoints : crit twoPoints ∅ = {{0}, {1}} := by
+  rw [crit_empty]
+  rfl
+
+theorem morseEnsemble_twoPoints : morseEnsemble twoPoints = X 0 ^ 2 := by
+  rw [morseEnsemble, gradientFields_twoPoints, Finset.sum_singleton, fieldWeight, crit_twoPoints,
+    Finset.prod_pair (by decide), sq]
+  rfl
+
+theorem successfulDeaths_twoPoints₀ : successfulDeaths twoPoints {0, 1} {0} = X 0 := by
+  have hc : ({0} : Finset ℕ) ∈ crit twoPoints ∅ ∧
+      IsAcyclic (insert (({0} : Finset ℕ), ({0, 1} : Finset ℕ)) ∅) :=
+    ⟨by rw [crit_twoPoints]; decide,
+      by rw [Finset.insert_empty]; exact edge_transition₀.gradient_upper.2⟩
+  rw [successfulDeaths, gradientFields_twoPoints, Finset.filter_singleton, ite_eq_left hc,
+    Finset.sum_singleton, crit_twoPoints,
+    show ({{0}, {1}} : Finset (Finset ℕ)).erase {0} = {{1}} by decide, Finset.prod_singleton]
+  rfl
+
+theorem successfulDeaths_twoPoints₁ : successfulDeaths twoPoints {0, 1} {1} = X 0 := by
+  have hc : ({1} : Finset ℕ) ∈ crit twoPoints ∅ ∧
+      IsAcyclic (insert (({1} : Finset ℕ), ({0, 1} : Finset ℕ)) ∅) :=
+    ⟨by rw [crit_twoPoints]; decide,
+      by rw [Finset.insert_empty]; exact edge_transition₁.gradient_upper.2⟩
+  rw [successfulDeaths, gradientFields_twoPoints, Finset.filter_singleton, ite_eq_left hc,
+    Finset.sum_singleton, crit_twoPoints,
+    show ({{0}, {1}} : Finset (Finset ℕ)).erase {1} = {{0}} by decide, Finset.prod_singleton]
+  rfl
+
+/-- **`ME_{[0,1]} = z₀² z₁ + 2 z₀`**, computed with the attachment recurrence. -/
+theorem morseEnsemble_edgeAttach : morseEnsemble edgeAttach = X 1 * X 0 ^ 2 + 2 * X 0 := by
+  rw [edgeAttach, attach_fieldwise (by decide), morseEnsemble_twoPoints,
+    Finset.sum_pair (by decide), show ({0, 1} : Finset ℕ).erase 0 = {1} by decide,
+    show ({0, 1} : Finset ℕ).erase 1 = {0} by decide, successfulDeaths_twoPoints₀,
+    successfulDeaths_twoPoints₁, show dim ({0, 1} : Finset ℕ) = 1 by decide]
+  ring
 
 end DiscreteMorse.Examples
