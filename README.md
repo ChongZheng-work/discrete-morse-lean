@@ -9,7 +9,7 @@ transitions** between them, of **Morse homology** (as mathlib chain complexes), 
   Topology Appl. **355** (2024), 109022. [doi:10.1016/j.topol.2024.109022](https://doi.org/10.1016/j.topol.2024.109022), [arXiv:2405.08653](https://arxiv.org/abs/2405.08653)
 * C. Zheng, *Connecting discrete Morse functions via birth–death transitions*,
   Topology Appl. **375** (2025), 109594. [doi:10.1016/j.topol.2025.109594](https://doi.org/10.1016/j.topol.2025.109594), [arXiv:2508.15736](https://arxiv.org/abs/2508.15736)
-* C. Zheng, *Morse ensemble recurrences and incidence graphs without odd thetas*, preprint
+* C. Zheng, *On the Morse ensemble recurrences of a simplicial complex*, 
   (revised version of [arXiv:2605.24689](https://arxiv.org/abs/2605.24689))
 
 Everything compiles with **no `sorry`, no `native_decide`, and no warnings**; all theorems
