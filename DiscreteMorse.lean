@@ -20,6 +20,8 @@ public import DiscreteMorse.MorseComplex
 public import DiscreteMorse.MorseHomology
 public import DiscreteMorse.Homology
 public import DiscreteMorse.MorseEnsemble
+public import DiscreteMorse.OddTheta
+public import DiscreteMorse.CycleDeletion
 public import DiscreteMorse.Monodromy
 public import DiscreteMorse.Connectivity
 public import DiscreteMorse.Examples
