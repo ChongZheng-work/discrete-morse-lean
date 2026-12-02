@@ -269,7 +269,7 @@ lake build
 
 ## Author
 
-Chong Zheng (Shibaura Institute of Technology).
+Chong Zheng.
 
 ## License
 
