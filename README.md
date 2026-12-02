@@ -1,18 +1,66 @@
-# DiscreteMorse: birth–death transitions in Lean 4
+# DiscreteMorse: discrete Morse theory and birth–death transitions in Lean 4
 
 A Lean 4 + [mathlib](https://github.com/leanprover-community/mathlib4) formalization of
-discrete gradient vector fields on finite simplicial complexes and of **birth–death
-transitions** between them, following
+discrete gradient vector fields on finite simplicial complexes, of **birth–death
+transitions** between them, of **Morse homology** (as mathlib chain complexes), and of the
+**Morse ensemble** attachment recurrence, following
 
 * C. Zheng, *The connectedness homomorphism between discrete Morse complexes*,
   Topology Appl. **355** (2024), 109022. [doi:10.1016/j.topol.2024.109022](https://doi.org/10.1016/j.topol.2024.109022), [arXiv:2405.08653](https://arxiv.org/abs/2405.08653)
 * C. Zheng, *Connecting discrete Morse functions via birth–death transitions*,
   Topology Appl. **375** (2025), 109594. [doi:10.1016/j.topol.2025.109594](https://doi.org/10.1016/j.topol.2025.109594), [arXiv:2508.15736](https://arxiv.org/abs/2508.15736)
+* C. Zheng, *Morse ensemble recurrences and incidence graphs without odd thetas*, preprint
+  (revised version of [arXiv:2605.24689](https://arxiv.org/abs/2605.24689))
 
 Everything compiles with **no `sorry`, no `native_decide`, and no warnings**; all theorems
 depend only on Lean's standard axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Main results
+
+**Morse homology computes simplicial homology, in mathlib.** The simplicial chain complex and
+the Morse complex of a gradient vector field `V` are realised as `ℤ`-graded chain complexes of
+free abelian groups in mathlib's sense, `ChainComplex (ModuleCat ℤ) ℤ`, graded by dimension. They
+are homotopy equivalent (`DiscreteMorse.morseHomotopyEquiv`, a mathlib `HomotopyEquiv` whose
+forward map is the canonical projection `π_V`), so their homology modules
+(`HomologicalComplex.homology`) are isomorphic in every degree:
+
+```lean
+noncomputable def DiscreteMorse.morseHomologyIso (hV : IsGradientField K V) (n : ℤ) :
+    (simplicialChainComplex K).homology n ≅ (morseChainComplex K hV).homology n
+
+theorem DiscreteMorse.isZero_homology_of_no_critical (hV : IsGradientField K V)
+    (h : ∀ s ∈ crit K V, sdim s ≠ n) :
+    Limits.IsZero ((simplicialChainComplex K).homology n)
+```
+
+In particular, if `V` has no critical `n`-simplex then `H_n(K; ℤ) = 0`; for the edge this gives
+`H_n([0,1]; ℤ) = 0` for `n ≠ 0` (`Examples.edge_homology_eq_zero`). The passage from the
+chain-level theorem below is general (`Algebra/ChainComplex.lean`): a graded based complex
+defines a mathlib chain complex (`BasedComplex.toChainComplex`), and a degree-zero homotopy
+equivalence of based complexes defines a `HomotopyEquiv` (`BasedComplex.toHomotopyEquiv`). The
+homotopy inverse and the homotopies are first replaced by their degree-zero and degree-one parts
+(`BasedComplex.IsHomotopyEquivMap.graded`).
+
+**The Morse ensemble attachment recurrence.** The Morse ensemble polynomial
+`ME_K = ∑_V ∏_{s critical} z_{dim s} ∈ ℤ[z₀, z₁, …]` counts the gradient fields of `K` by their
+critical simplices (`morseEnsemble`). Attach a simplex `σ ∉ K` whose proper faces lie in `K`. A
+gradient field on `K' = K ∪ {σ}` leaves `σ` critical, or arises from a field of `K` with a facet
+`τ` of `σ` critical by the elementary death `(τ, σ)`. This gives [Zheng, ME paper, Prop. 2.1]
+
+$$\mathrm{ME}_{K'} = z_d\,\mathrm{ME}_K + \sum_{\tau \prec \sigma} \bigl(\mathrm{ME}_{Q_{\sigma,\tau}} - F(K, \sigma, \tau)\bigr)$$
+
+(`DiscreteMorse.attach_recurrence`, with the fieldwise form `attach_fieldwise`), where
+`ME_{Q_{σ,τ}}` counts the fields of `K` with `τ` critical, without the factor of `τ`
+(`residualEnsemble`), and `F` counts those for which the death fails (`failedDeaths`).
+
+* **Failure criterion.** For acyclic `V`, the death `(α, σ)` fails iff some facet `β ≠ α` of `σ`
+  has a gradient path to `α` (`not_isAcyclic_insert_iff`).
+* **Bridges never fail.** If `(τ, σ)` is a bridge of the top incidence graph `Γ_d(K')`, then
+  `F(K, σ, τ) = 0` (`failedDeaths_eq_zero_of_isTopBridge`): a failed death gives a walk from
+  `σ` to `τ` in `Γ_d(K')` avoiding `(τ, σ)`. This is one direction of the bridge criterion of
+  Prop. 2.1.
+* **Example.** Attaching `[0,1]` to two points gives `ME = z₀² z₁ + 2 z₀`
+  (`Examples.morseEnsemble_edgeAttach`).
 
 **Forman's theorem at the chain level, over ℤ.** For every gradient vector field `V` on `K`,
 the simplicial chain complex `C_*(K)` and the Morse complex `C^V_*` are chain homotopy
@@ -27,8 +75,7 @@ theorem DiscreteMorse.morse_homotopyEquiv (hV : IsGradientField K V) :
 *Proof.* Build `V` from the empty field by elementary deaths `∅ ⋖ ⋯ ⋖ V`. Each one is a chain
 homotopy equivalence over `ℤ`, realised by the corrected death and birth maps (integral
 birth–death theorem below), and chain homotopy equivalences compose
-(`BasedComplex.HomotopyEquiv.trans`). This gives isomorphic homology over `ℤ`; the homology groups
-themselves are not formalized.
+(`BasedComplex.HomotopyEquiv.trans`). The homology statement above is deduced from this.
 
 **Monodromy of birth–death transitions.** A walk `U ⇝ V` in the transition graph of the
 Chari–Joswig complex `𝓜(K)` composes the corrected death maps `g` and birth maps `h` into a path
@@ -134,6 +181,13 @@ the direct incidence, so `n^V({0,1},{0}) = 0`. The unit pivot theorem then *prov
 | walk of elementary transitions in `𝓜(K)`; its path map | `Walk K U V`, `Walk.map` |
 | elementary birth–death transition `V ⋖ V ∪ {(α,σ)}` | `IsElementaryBirthDeath K V W α σ` |
 | birth–death transition: `Crit(V₂) = Crit(V₁) ⊔ {σ, α}` | `IsBirthDeath K V₁ V₂ σ α` |
+| `C_*(K)`, `C^V_*` as mathlib chain complexes, graded by `dim` | `simplicialChainComplex K`, `morseChainComplex K hV` |
+| graded based complex → `ChainComplex (ModuleCat R) ℤ` | `BasedComplex.toChainComplex` |
+| finite set `𝒜(K)` of gradient fields | `gradientFields K` |
+| Morse ensemble polynomial `ME_K` | `morseEnsemble K` |
+| `K' = K ∪ {σ}` | `K.attach σ hσ hfaces` |
+| `ME_{Q_{σ,τ}}`, `F(K, σ, τ)` | `residualEnsemble K τ`, `failedDeaths K σ τ` |
+| `(τ, σ)` is a bridge of `Γ_d(K)` | `IsTopBridge K d τ σ` |
 
 Elementary vs. general transitions:
 
@@ -176,11 +230,15 @@ DiscreteMorse/
   DeathFormula.lean         -- Morse boundary after an elementary death (Schur complement)
   Algebra/Cancellation.lean -- algebraic cancellation with a unit pivot: d⁻, g, h, s
   Algebra/ChainHomotopy.lean -- based complexes, chain homotopy equivalence (refl/symm/trans)
+  Algebra/Graded.lean       -- degree-zero inverses and degree-one homotopies
+  Algebra/ChainComplex.lean -- graded based complexes as mathlib chain complexes; HomotopyEquiv
   MorseComplex.lean         -- Forman's ∂^V ∘ ∂^V = 0; integral birth–death theorem
   MorseHomology.lean        -- Forman's theorem: C_*(K) ≃ C^V_* over ℤ; π_V and coherence
+  Homology.lean             -- H_n(K; ℤ) ≅ H_n(C^V_*) in mathlib; vanishing
+  MorseEnsemble.lean        -- ME_K, simplex attachment recurrence, failed deaths and bridges
   Monodromy.lean            -- walks in 𝓜(K), path maps, homotopy triviality of monodromy
   Connectivity.lean         -- connectivity through the empty field
-  Examples.lean             -- the edge and the triangle boundary, checked by `decide`
+  Examples.lean             -- the edge and the triangle boundary; ME and homology of the edge
 ```
 
 ## Building
@@ -197,7 +255,8 @@ lake build
 
 1. General birth–death transitions with pivot `|k| > 1` over `ℚ` (the cancellation lemma already
    allows any unit pivot).
-2. Connect `BasedComplex` to mathlib's `HomologicalComplex` and state the homology isomorphism.
+2. The converse of the bridge criterion, and the cycle-deletion recurrence of the ME paper for
+   incidence graphs without odd thetas.
 3. The monodromy monoid: noncommuting and non-idempotent strict monodromies.
 
 ## References
@@ -210,7 +269,7 @@ lake build
 
 ## Author
 
-Chong Zheng.
+Chong Zheng (Shibaura Institute of Technology).
 
 ## License
 

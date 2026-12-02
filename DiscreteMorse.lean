@@ -14,8 +14,12 @@ public import DiscreteMorse.BirthDeath
 public import DiscreteMorse.DeathFormula
 public import DiscreteMorse.Algebra.Cancellation
 public import DiscreteMorse.Algebra.ChainHomotopy
+public import DiscreteMorse.Algebra.Graded
+public import DiscreteMorse.Algebra.ChainComplex
 public import DiscreteMorse.MorseComplex
 public import DiscreteMorse.MorseHomology
+public import DiscreteMorse.Homology
+public import DiscreteMorse.MorseEnsemble
 public import DiscreteMorse.Monodromy
 public import DiscreteMorse.Connectivity
 public import DiscreteMorse.Examples
