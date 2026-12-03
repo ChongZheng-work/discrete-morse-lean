@@ -62,7 +62,7 @@ $$\mathrm{ME}_{K'} = z_d\,\mathrm{ME}_K + \sum_{\tau \prec \sigma} \bigl(\mathrm
 * **Example.** Attaching `[0,1]` to two points gives `ME = z₀² z₁ + 2 z₀`
   (`Examples.morseEnsemble_edgeAttach`).
 
-**The cycle-deletion recurrence** (main theorem of the ME paper, Thm. 2.4). Let `H = P(K) \ S`
+**The cycle-deletion recurrence** (main theorem of the ME paper, Thm. 2.4 and Prop. 2.7). Let `H = P(K) \ S`
 be a vertex-deleted Hasse diagram; its acyclic matchings are the gradient fields of `K` avoiding
 `S`, so `ME_H` is `restrictedEnsemble K S`. For an incidence `e = (τ, σ)` of the incidence graph
 `Γ_d(H)` on ranks `d - 1, d`, let `F_H(e)` count the acyclic matchings of `H \ {σ, τ}` that become
@@ -96,7 +96,24 @@ uniqueness of the cycle closed by `e` (`cyclePath_unique`).
 The hypothesis holds whenever every facet lies in at most two top simplices, e.g. for pseudomanifolds
 (`not_hasOddTheta_of_cofaces`), and always for graphs (`not_hasOddTheta_one`,
 `cycle_deletion_recurrence_one`). Prop. 2.1 is also proved for vertex-deleted diagrams
-(`restrictedEnsemble_eq_attach`). The converse, Prop. 2.7 (sharpness), is not yet formalized.
+(`restrictedEnsemble_eq_attach`).
+
+The hypothesis is also necessary (Prop. 2.7, `not_hasOddTheta_of_cycleCorrection`), so the
+cycle correction holds at every incidence **if and only if** `Γ_d(H)` has no odd theta:
+
+```lean
+theorem DiscreteMorse.cycleCorrection_iff :
+    (∀ σ τ, IsTopPair K S d (τ, σ) → failedEnsemble K S σ τ =
+      ∑ L ∈ cyclePaths K S d σ τ, restrictedEnsemble K (S ∪ cycleVertices σ τ L)) ↔
+      ¬ HasOddTheta K S d
+```
+
+*Proof of necessity.* At `z = 1` the two sides count failed matchings and pairs `(C, A)`. Choosing
+a cycle closed by `e` in each failed matching gives an injection from the first set into the second
+(`chooseCycle`). An odd theta gives two cycles through the same incidence that share one arm
+(`exists_two_cycles`). From them we get a pair `(C, A)` outside the image: either `A ∪ (D_C \ {e})`
+is cyclic, or it is a failed matching that both cycles close. This argument needs no minimal
+theta.
 
 **Forman's theorem at the chain level, over ℤ.** For every gradient vector field `V` on `K`,
 the simplicial chain complex `C_*(K)` and the Morse complex `C^V_*` are chain homotopy
@@ -277,6 +294,7 @@ DiscreteMorse/
   MorseEnsemble.lean        -- ME_K, simplex attachment recurrence, failed deaths and bridges
   OddTheta.lean             -- odd thetas in Γ_d; leaving and re-entering a directed cycle (Lemma 2.3)
   CycleDeletion.lean        -- the cycle correction F_H(e) = ∑ ME_{H∖V(C)} and recurrence (3)
+  Sharpness.lean            -- the converse (Prop. 2.7): the correction forces no odd theta
   Monodromy.lean            -- walks in 𝓜(K), path maps, homotopy triviality of monodromy
   Connectivity.lean         -- connectivity through the empty field
   Examples.lean             -- the edge and the triangle boundary; ME and homology of the edge
@@ -296,8 +314,7 @@ lake build
 
 1. General birth–death transitions with pivot `|k| > 1` over `ℚ` (the cancellation lemma already
    allows any unit pivot).
-2. The converses: the bridge criterion of Prop. 2.1, and the sharpness of the cycle correction
-   (Prop. 2.7: the correction holds at every incidence only if there is no odd theta).
+2. The converse of the bridge criterion of Prop. 2.1 (a non-bridge incidence has a failed death).
 3. The monodromy monoid: noncommuting and non-idempotent strict monodromies.
 
 ## References

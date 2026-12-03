@@ -22,6 +22,7 @@ public import DiscreteMorse.Homology
 public import DiscreteMorse.MorseEnsemble
 public import DiscreteMorse.OddTheta
 public import DiscreteMorse.CycleDeletion
+public import DiscreteMorse.Sharpness
 public import DiscreteMorse.Monodromy
 public import DiscreteMorse.Connectivity
 public import DiscreteMorse.Examples
